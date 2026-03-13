@@ -1,4 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useEffect } from "react";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import Login from "./Login";
+import ForgotPassword from "./ForgotPassword";
+import Sidebar from "./Sidebar";
+import Header from "./Header";
 
 type Page = "dashboard" | "products" | "inventory" | "purchases" | "orders" | "parties";
 type Status = "Active" | "Inactive";
@@ -303,7 +308,7 @@ function MobileCard({ title, right, lines, footer }: { title: string; right?: Re
   );
 }
 
-export default function App() {
+function DashboardView({ onLogout }: { onLogout: () => void }) {
   const [page, setPage] = useState<Page>("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -778,100 +783,25 @@ export default function App() {
 
   // ---------- Layout ----------
   return (
-    <div className="min-h-screen">
-      {/* Mobile sidebar overlay */}
-      {sidebarOpen ? <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={() => setSidebarOpen(false)} /> : null}
+    <div className="flex h-screen bg-slate-50 overflow-hidden">
+      <Sidebar 
+        page={page} 
+        setPage={setPage} 
+        sidebarOpen={sidebarOpen} 
+        setSidebarOpen={setSidebarOpen} 
+        nav={nav} 
+      />
 
-      <div className="flex">
-        {/* Sidebar */}
-        <aside
-          className={classNames(
-            "fixed z-50 h-screen w-72 border-r border-slate-200 bg-white p-4 lg:static lg:z-auto lg:block",
-            sidebarOpen ? "left-0" : "-left-80 lg:left-0"
-          )}
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <div className="grid h-10 w-10 place-items-center rounded-2xl bg-slate-900 text-white shadow-sm">S</div>
-              <div>
-                <div className="text-sm font-semibold leading-tight">Stock Manager</div>
-                <div className="text-xs text-slate-500">E-commerce Admin</div>
-              </div>
-            </div>
-            <button className="rounded-lg p-2 hover:bg-slate-100 lg:hidden" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar">
-              <Icon name="x" />
-            </button>
-          </div>
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <Header 
+          page={page} 
+          setSidebarOpen={setSidebarOpen} 
+          onLogout={onLogout} 
+        />
 
-          <nav className="mt-6 grid gap-1">
-            {nav.map((n) => (
-              <button
-                key={n.key}
-                onClick={() => {
-                  setPage(n.key);
-                  setSidebarOpen(false);
-                }}
-                className={classNames(
-                  "flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold",
-                  page === n.key ? "bg-slate-900 text-white" : "text-slate-700 hover:bg-slate-100"
-                )}
-              >
-                <span>{n.label}</span>
-                <Icon name="chev" className={classNames("h-4 w-4", page === n.key ? "text-white/80" : "text-slate-400")} />
-              </button>
-            ))}
-          </nav>
-
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div className="text-sm font-semibold">Quick tips</div>
-            <div className="mt-2 text-xs text-slate-600 leading-relaxed">
-              Use <span className="font-semibold">Purchases</span> to add stock, and <span className="font-semibold">Orders</span> to reduce stock automatically.
-            </div>
-          </div>
-        </aside>
-
-        {/* Main */}
-        <div className="w-full lg:pl-0" style={{ marginLeft: 0 }}>
-          {/* Topbar */}
-          <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur">
-            <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-              <button className="rounded-xl p-2 hover:bg-slate-100 lg:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
-                <Icon name="menu" />
-              </button>
-
-              <div className="hidden sm:block">
-                <div className="text-sm font-semibold capitalize">{page}</div>
-                <div className="text-xs text-slate-500">Manage products, stock, purchases & orders</div>
-              </div>
-
-              <div className="ml-auto flex items-center gap-3">
-                <div className="hidden md:flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2 shadow-sm">
-                  <Icon name="search" className="h-4 w-4 text-slate-500" />
-                  <input
-                    value={globalSearch}
-                    onChange={(e) => setGlobalSearch(e.target.value)}
-                    placeholder="Search (demo only)"
-                    className="w-64 bg-transparent text-sm outline-none placeholder:text-slate-400"
-                  />
-                </div>
-                <button className="rounded-xl p-2 hover:bg-slate-100" aria-label="Notifications">
-                  <Icon name="bell" />
-                </button>
-                <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2 py-1 shadow-sm">
-                  <div className="grid h-8 w-8 place-items-center rounded-xl bg-slate-900 text-xs font-bold text-white">A</div>
-                  <div className="hidden sm:block">
-                    <div className="text-xs font-semibold leading-tight">Admin</div>
-                    <div className="text-[11px] text-slate-500 leading-tight">Owner</div>
-                  </div>
-                  <button className="rounded-xl p-2 hover:bg-slate-100" aria-label="User menu">
-                    <Icon name="dots" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </header>
-
-          <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden pt-4 pb-12">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            {/* Page Content */}
             {page === "dashboard" ? (
               <Dashboard
                 totalSales={totalSales}
@@ -929,9 +859,9 @@ export default function App() {
                 onOpenParty={openPartyDrawer}
               />
             ) : null}
+            </div>
           </main>
         </div>
-      </div>
 
       {/* Product Modal */}
       <Modal
@@ -2071,5 +2001,39 @@ function PartiesPage({
         </MobileCards>
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    return localStorage.getItem("isLoggedIn") === "true";
+  });
+
+  const handleLogin = () => {
+    setIsLoggedIn(true);
+    localStorage.setItem("isLoggedIn", "true");
+  };
+
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    localStorage.removeItem("isLoggedIn");
+  };
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route 
+          path="/login" 
+          element={isLoggedIn ? <Navigate to="/" /> : <Login onLogin={handleLogin} />} 
+        />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route 
+          path="/" 
+          element={isLoggedIn ? <DashboardView onLogout={handleLogout} /> : <Navigate to="/login" />} 
+        />
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to={isLoggedIn ? "/" : "/login"} />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
