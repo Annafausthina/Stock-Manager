@@ -62,9 +62,9 @@ export default function Sidebar({ page, setPage, sidebarOpen, setSidebarOpen, na
         )}
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex h-[45px] w-[45px] items-center justify-center overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-slate-200/60 transition-all duration-300 hover:ring-slate-300">
-              <img src={logo} alt="IATT Logo" className="h-[90%] w-[90%] object-contain" />
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-slate-200/60 transition-all duration-300">
+              <img src={logo} alt="IATT Logo" className="h-full w-full object-contain" />
             </div>
             <div>
               <div className="text-[15px] font-extrabold leading-tight tracking-tight text-slate-900">Stock Manager</div>

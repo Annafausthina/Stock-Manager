@@ -66,6 +66,11 @@ export default function Header({ page, setSidebarOpen, onLogout }: HeaderProps) 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const role = localStorage.getItem("userRole") || "user";
+  const userEmail = role === "admin" ? "admin@stockmanager.com" : "user@stockmanager.com";
+  const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
+  const initial = role.charAt(0).toUpperCase();
+
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/80 backdrop-blur">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
@@ -96,11 +101,11 @@ export default function Header({ page, setSidebarOpen, onLogout }: HeaderProps) 
               className="flex items-center gap-2.5 rounded-xl p-1 pr-3 transition-colors hover:bg-slate-100"
             >
               <div className="grid h-8 w-8 place-items-center rounded-lg bg-slate-900 text-[11px] font-bold text-white shadow-sm ring-1 ring-slate-900/10">
-                A
+                {initial}
               </div>
               <div className="hidden text-left md:block">
-                <div className="text-xs font-bold leading-none text-slate-900">Admin</div>
-                <div className="mt-1 text-[10px] font-medium leading-none text-slate-500">Owner</div>
+                <div className="text-xs font-bold leading-none text-slate-900">{roleLabel}</div>
+                <div className="mt-1 text-[10px] font-medium leading-none text-slate-500">{role === "admin" ? "Owner" : "Employee"}</div>
               </div>
               <Icon name="chev" className={classNames("h-3.5 w-3.5 text-slate-400 transition-transform duration-200", dropdownOpen ? "rotate-180" : "rotate-90")} />
             </button>
@@ -109,7 +114,7 @@ export default function Header({ page, setSidebarOpen, onLogout }: HeaderProps) 
               <div className="absolute right-0 mt-2 w-48 origin-top-right overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl ring-1 ring-slate-900/5 focus:outline-none">
                 <div className="bg-slate-50/50 px-4 py-3">
                   <p className="text-xs font-medium text-slate-500">Signed in as</p>
-                  <p className="truncate text-sm font-bold text-slate-900">admin@stockmanager.com</p>
+                  <p className="truncate text-sm font-bold text-slate-900">{userEmail}</p>
                 </div>
                 <div className="py-1">
                   <button className="flex w-full items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-900">

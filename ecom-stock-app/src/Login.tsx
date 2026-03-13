@@ -4,7 +4,7 @@ import "./Login.css";
 import logo from "./assets/logo.png";
 
 interface LoginProps {
-  onLogin: () => void;
+  onLogin: (role: "admin" | "user") => void;
 }
 
 export default function Login({ onLogin }: LoginProps) {
@@ -12,9 +12,13 @@ export default function Login({ onLogin }: LoginProps) {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; general?: string }>({});
   const [isLoading, setIsLoading] = useState(false);
   const [touched, setTouched] = useState<{ email?: boolean; password?: boolean }>({});
+
+  // Admin and User credentials
+  const ADMIN_CREDS = { email: "admin@stockmanager.com", password: "admin123" };
+  const USER_CREDS = { email: "user@stockmanager.com", password: "user123" };
 
   // Load saved email on mount
   useEffect(() => {
@@ -34,8 +38,6 @@ export default function Login({ onLogin }: LoginProps) {
     }
     if (!password) {
       errs.password = "Password is required.";
-    } else if (password.length < 6) {
-      errs.password = "Password must be at least 6 characters.";
     }
     return errs;
   }
@@ -54,18 +56,27 @@ export default function Login({ onLogin }: LoginProps) {
 
     setIsLoading(true);
 
-    // Persist email if rememberMe is checked
+    // PERSIST email if rememberMe is checked
     if (rememberMe) {
       localStorage.setItem("rememberedEmail", email);
     } else {
       localStorage.removeItem("rememberedEmail");
     }
 
-    // Simulate async login
+    // Simulate validation
     setTimeout(() => {
       setIsLoading(false);
-      onLogin();
-    }, 1400);
+      
+      const trimmedEmail = email.trim();
+
+      if (trimmedEmail === ADMIN_CREDS.email && password === ADMIN_CREDS.password) {
+        onLogin("admin");
+      } else if (trimmedEmail === USER_CREDS.email && password === USER_CREDS.password) {
+        onLogin("user");
+      } else {
+        setErrors({ general: "Wrong Email or Password" });
+      }
+    }, 1200);
   }
 
   const liveErrors = touched.email || touched.password ? validate() : {};
@@ -88,6 +99,16 @@ export default function Login({ onLogin }: LoginProps) {
         </div>
 
         <form className="login-form" onSubmit={handleSubmit} noValidate>
+          {errors.general && (
+            <div className="login-error-summary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="error-icon-lg">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span>{errors.general}</span>
+            </div>
+          )}
           <div className={`login-field${liveErrors.email ? " login-field--error" : ""}`}>
             <label htmlFor="login-email" className="login-label">
               Email Address

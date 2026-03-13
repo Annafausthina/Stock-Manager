@@ -2,6 +2,7 @@ import React, { useMemo, useState, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Login from "./Login";
 import ForgotPassword from "./ForgotPassword";
+import UserDashboard from "./UserDashboard";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 
@@ -2009,14 +2010,22 @@ export default function App() {
     return localStorage.getItem("isLoggedIn") === "true";
   });
 
-  const handleLogin = () => {
+  const [userRole, setUserRole] = useState<"admin" | "user" | null>(() => {
+    return localStorage.getItem("userRole") as "admin" | "user" | null;
+  });
+
+  const handleLogin = (role: "admin" | "user") => {
     setIsLoggedIn(true);
+    setUserRole(role);
     localStorage.setItem("isLoggedIn", "true");
+    localStorage.setItem("userRole", role);
   };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
+    setUserRole(null);
     localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("userRole");
   };
 
   return (
@@ -2027,10 +2036,22 @@ export default function App() {
           element={isLoggedIn ? <Navigate to="/" /> : <Login onLogin={handleLogin} />} 
         />
         <Route path="/forgot-password" element={<ForgotPassword />} />
+        
         <Route 
           path="/" 
-          element={isLoggedIn ? <DashboardView onLogout={handleLogout} /> : <Navigate to="/login" />} 
+          element={
+            isLoggedIn ? (
+              userRole === "admin" ? (
+                <DashboardView onLogout={handleLogout} />
+              ) : (
+                <UserDashboard onLogout={handleLogout} />
+              )
+            ) : (
+              <Navigate to="/login" />
+            )
+          } 
         />
+        
         {/* Fallback */}
         <Route path="*" element={<Navigate to={isLoggedIn ? "/" : "/login"} />} />
       </Routes>
